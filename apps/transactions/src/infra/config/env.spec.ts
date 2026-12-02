@@ -40,4 +40,23 @@ describe('validateEnv (transactions)', () => {
   it('falha com porta inválida', () => {
     expect(() => validateEnv({ TRANSACTIONS_DATABASE_URL: url, TRANSACTIONS_PORT: '0' })).toThrow();
   });
+
+  it('aplica padrões do cliente Kafka e aceita sobrescrita', () => {
+    const env = validateEnv({ TRANSACTIONS_DATABASE_URL: url });
+    expect(env.KAFKA_BROKERS).toBe('localhost:9094');
+    expect(env.KAFKA_CLIENT_ID).toBe('transactions');
+
+    const custom = validateEnv({
+      TRANSACTIONS_DATABASE_URL: url,
+      KAFKA_BROKERS: 'kafka:9092,kafka-2:9092',
+      KAFKA_CLIENT_ID: 'transactions-worker',
+    });
+    expect(custom.KAFKA_BROKERS).toBe('kafka:9092,kafka-2:9092');
+    expect(custom.KAFKA_CLIENT_ID).toBe('transactions-worker');
+  });
+
+  it('falha com broker ou client id vazios', () => {
+    expect(() => validateEnv({ TRANSACTIONS_DATABASE_URL: url, KAFKA_BROKERS: '' })).toThrow();
+    expect(() => validateEnv({ TRANSACTIONS_DATABASE_URL: url, KAFKA_CLIENT_ID: '' })).toThrow();
+  });
 });

@@ -1,5 +1,15 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 enum NodeEnv {
   Development = 'development',
@@ -30,6 +40,26 @@ export class Env {
   @Min(1)
   @IsOptional()
   ACCOUNTS_REQUEST_TIMEOUT_MS: number = 3000;
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  KAFKA_BROKERS: string = 'localhost:9094';
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  KAFKA_CLIENT_ID: string = 'transactions';
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  KAFKA_CONSUMER_GROUP_ID: string = 'transactions-statement-consumer';
+
+  @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  KAFKA_TRANSACTIONS_TOPIC: string = 'transactions.events';
 }
 
 export function validateEnv(config: Record<string, unknown>): Env {
@@ -39,7 +69,9 @@ export function validateEnv(config: Record<string, unknown>): Env {
   });
   const errors = validateSync(env, { skipMissingProperties: false });
   if (errors.length > 0) {
-    throw new Error(`Invalid environment variables:\n${errors.map((e) => Object.values(e.constraints ?? {}).join(', ')).join('\n')}`);
+    throw new Error(
+      `Invalid environment variables:\n${errors.map((e) => Object.values(e.constraints ?? {}).join(', ')).join('\n')}`,
+    );
   }
   return env;
 }

@@ -3,12 +3,13 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AccountsGateway } from './application/gateways/accounts-gateway.js';
 import { validateEnv } from './infra/config/env.js';
 import { DatabaseModule } from './infra/database/database.module.js';
+import { KafkaModule } from './infra/messaging/kafka.module.js';
 import { HttpAccountsGateway } from './infra/gateways/http-accounts.gateway.js';
 import { TransactionsController } from './infra/http/transactions.controller.js';
 import { useCaseProviders } from './infra/use-case-providers.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }), DatabaseModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }), DatabaseModule, KafkaModule],
   providers: [
     {
       provide: AccountsGateway,
